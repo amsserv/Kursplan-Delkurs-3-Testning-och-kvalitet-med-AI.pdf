@@ -32,12 +32,38 @@ export function isoVecka(datum: Date): string {
   return `${dag.getUTCFullYear()}-W${String(nummer).padStart(2, '0')}`;
 }
 
+/** Minuter som Europe/Stockholm ligger före UTC vid en viss tidpunkt (hanterar sommartid). */
+function stockholmOffsetMinuter(nara: Date): number {
+  const delar = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Europe/Stockholm',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(nara);
+  const tal = (typ: string) => Number(delar.find((d) => d.type === typ)?.value);
+  const somLokalUtc = Date.UTC(
+    tal('year'),
+    tal('month') - 1,
+    tal('day'),
+    tal('hour') % 24,
+    tal('minute'),
+    tal('second'),
+  );
+  return Math.round((somLokalUtc - nara.getTime()) / 60000);
+}
+
 /**
- * Bryttiden för en leveransvecka: sista stund att beställa eller avboka.
- * Efter bryttiden skapas plocklistan och köket börjar packa.
+ * Bryttiden för en leveransvecka: måndag 00:00 i svensk tid (Europe/Stockholm),
+ * samma stund som plocklistan fryses. Efter bryttiden skapas plocklistan och
+ * köket börjar packa. (Räknades tidigare i UTC – se docs/incident.md.)
  */
 export function bryttid(vecka: string): Date {
-  return mandagIVecka(vecka);
+  const mandagUtc = mandagIVecka(vecka);
+  return new Date(mandagUtc.getTime() - stockholmOffsetMinuter(mandagUtc) * 60000);
 }
 
 export function arForeBryttid(nu: Date, vecka: string): boolean {

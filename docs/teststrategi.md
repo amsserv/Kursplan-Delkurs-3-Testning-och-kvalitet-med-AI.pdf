@@ -23,7 +23,7 @@ tester som en snabb AI-/teamhand skrev och som ser rätt ut men inte är det).
 | R2 | Momsen räknas som 12 % **av** beloppet, men priserna är **inkl.** 12 % moms – momsandelen ska vara 12/112 | `src/pris.ts` `momsDel()` | Hög | Hög | Verksamhet |
 | R3 | `EPOST_FINNS` svarar HTTP **400**, men kontraktet säger **409** | `src/kunder.ts` mot `openapi.yaml` | Hög | Medel | Agent |
 | R4 | `etikett()` kraschar för kunder med bara ett namn (`efternamn` blir `undefined`) | `src/kunder.ts` `etikett()` | Medel | Hög | Verksamhet |
-| R5 | Bryttiden är måndag 00:00 **UTC** i koden, men "söndag 23:59 svensk tid" i kraven | `src/leverans.ts` `bryttid()` + tidszon | Medel | Hög | Verksamhet |
+| R5 | Bryttiden räknades i **UTC** i stället för svensk tid — åtgärdad efter incidenten 2026-11-09 (docs/incident.md) | `src/leverans.ts` `bryttid()` + tidszon | Medel | Hög | Verksamhet |
 | R6 | `VALKOMMEN20` kan återanvändas om kundens tidigare beställning är avbokad (räknar bara `BETALD`) | `src/bestallningar.ts` `forKund()` | Låg | Medel | Verksamhet |
 | R7 | Avisering är "fire-and-forget" (`void ...skicka`): fel sväljs, inget `await` | `src/bestallningar.ts` `lagg()`/`avboka()` | Medel | Medel | Agent |
 | R8 | Rabattkodens sista giltiga dag jämförs i UTC, inte svensk tid | `src/rabattkoder.ts` `giltigTill` | Låg | Låg | Verksamhet |

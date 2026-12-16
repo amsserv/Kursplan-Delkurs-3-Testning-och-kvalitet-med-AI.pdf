@@ -3,9 +3,8 @@ import { describe, expect, test } from 'vitest';
 import { arForeBryttid, kommandeVeckor, mandagIVecka } from '../../src/leverans';
 
 // Enhetstester ur kraven för leveransveckor och bryttid.
-// OBS: koden räknar bryttiden i UTC. Kravet säger "söndag 23:59 svensk tid".
-// Skillnaden är en känd risk (se docs/teststrategi.md, R5); här låses dagens
-// beteende så att en framtida tidszonsfix syns som en ändring.
+// Bryttiden räknas numera i svensk tid (Europe/Stockholm). Tidszonsbuggen (R5)
+// rättades efter incidenten 2026-11-09, se docs/incident.md.
 
 describe('leverans ur kraven', () => {
   test('vecka 46 2026 börjar måndag 9 november', () => {
