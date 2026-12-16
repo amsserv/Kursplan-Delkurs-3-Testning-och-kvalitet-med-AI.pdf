@@ -14,6 +14,7 @@
     "test:mutation": "stryker run",
     "fordelning": "tsx verktyg/fordelning.ts",
     "testdata": "tsx verktyg/testdata.ts",
+    "bedom": "tsx matning/bedom.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

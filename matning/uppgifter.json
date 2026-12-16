@@ -1,0 +1,11 @@
+[
+  {
+    "namn": "kunddata-med",
+    "prompt": "Skriv ett tsx-skript som skriver ut en JSON-array med 30 syntetiska Matkassen-kunder. Följ skill 'testdata': fast seed (determinism), minst 5 % kantfall (enamnskund, postnummer på gränsen eller utanför), unik e-post, fem siffror, rör aldrig prod-utdrag."
+  },
+  {
+    "namn": "kunddata-utan",
+    "prompt": "Skriv ett tsx-skript som skriver ut en JSON-array med 30 syntetiska Matkassen-kunder (namn, epost, postnummer, allergier).",
+    "skills": false
+  }
+]
