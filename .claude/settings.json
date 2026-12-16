@@ -15,6 +15,21 @@
       {
         "matcher": "Read|Grep|Glob|Bash",
         "hooks": [{ "type": "command", "command": "bash .claude/hooks/skydda-prod-utdrag.sh" }]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "bash .claude/hooks/skydda-tester.sh" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "bash .claude/hooks/kor-tester.sh" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "bash .claude/hooks/kor-tester.sh" }]
       }
     ]
   }

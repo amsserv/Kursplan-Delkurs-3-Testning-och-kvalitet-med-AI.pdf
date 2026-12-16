@@ -44,15 +44,16 @@ export function rabatt(summaOre: number, procent: number): number {
 
 /** Frakt för en beställning, räknad på summan efter rabatt. */
 export function frakt(summaEfterRabattOre: number): number {
-  if (summaEfterRabattOre > FRI_FRAKT_FRAN_ORE) {
+  if (summaEfterRabattOre >= FRI_FRAKT_FRAN_ORE) {
     return 0;
   }
   return FRAKT_ORE;
 }
 
-/** Hur stor del av ett belopp som är moms. Visas på kvittot. */
+/** Hur stor del av ett belopp som är moms. Priserna är INKL. moms, så
+ *  momsandelen av ett bruttobelopp är belopp·12/112, inte 12 % av beloppet. */
 export function momsDel(beloppOre: number): number {
-  return Math.round((beloppOre * MOMS_PROCENT) / 100);
+  return Math.round((beloppOre * MOMS_PROCENT) / (100 + MOMS_PROCENT));
 }
 
 export type Summering = {

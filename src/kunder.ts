@@ -37,7 +37,7 @@ export class Kundregister {
     if (!EPOSTFORMAT.test(epost)) throw new Fel('OGILTIG_EPOST', 400);
     if (!POSTNUMMERFORMAT.test(postnummer)) throw new Fel('OGILTIGT_POSTNUMMER', 400);
     if (!arILeveransomrade(postnummer)) throw new Fel('UTANFOR_LEVERANSOMRADE', 400);
-    if (this.hittaViaEpost(epost)) throw new Fel('EPOST_FINNS', 400);
+    if (this.hittaViaEpost(epost)) throw new Fel('EPOST_FINNS', 409);
 
     const kund: Kund = {
       id: `k-${this.nastaNummer++}`,
@@ -74,7 +74,10 @@ export const standardregister = new Kundregister();
  * med stora bokstäver och postnumret. Exempel: "A. SVENSSON, 11455".
  */
 export function etikett(kund: Kund): string {
-  const [fornamn, ...resten] = kund.namn.split(' ');
-  const efternamn = resten[resten.length - 1];
-  return `${fornamn[0].toUpperCase()}. ${efternamn.toUpperCase()}, ${kund.postnummer}`;
+  const delar = kund.namn.trim().split(/\s+/).filter(Boolean);
+  const fornamn = delar[0] ?? '';
+  // En kund med bara ett namn saknar efternamn; använd namnet som efternamn.
+  const efternamn = delar.length > 1 ? delar[delar.length - 1] : fornamn;
+  const initial = fornamn ? `${fornamn[0].toUpperCase()}. ` : '';
+  return `${initial}${efternamn.toUpperCase()}, ${kund.postnummer}`;
 }

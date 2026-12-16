@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
 import {
-  MOMS_PROCENT,
   delsumma,
   frakt,
   hittaKasse,
@@ -29,8 +28,8 @@ describe('pris', () => {
     expect(rabatt(54900, 20)).toBe(10980);
   });
 
-  test('momsen räknas på beloppet', () => {
-    expect(momsDel(54900)).toBe(Math.round((54900 * MOMS_PROCENT) / 100));
+  test('momsandelen räknas på ett pris inklusive 12 % moms', () => {
+    expect(momsDel(54900)).toBe(5882);
   });
 
   test('frakten är 59 kr för små beställningar och fri för stora', () => {
