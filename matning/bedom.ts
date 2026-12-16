@@ -37,15 +37,16 @@ const resultat: Res[] = [];
 
 for (const fil of filer) {
   const kalla = readFileSync(join(mapp, fil), 'utf8');
-  let rader: Rad[] = [];
   let ut1 = '';
   let ut2 = '';
+  let rader: Rad[] = [];
   try {
     ut1 = kor(fil);
     ut2 = kor(fil);
-    rader = JSON.parse(ut1);
+    const tolkad = JSON.parse(ut1);
+    if (Array.isArray(tolkad)) rader = tolkad;
   } catch {
-    rader = [];
+    // vid körfel eller trasig JSON förblir rader tom
   }
   const giltig = Array.isArray(rader) && rader.length === 30;
   const form = giltig && rader.every((r) => r && r.namn && r.epost && r.postnummer !== undefined) ? 1 : 0;
