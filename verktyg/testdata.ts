@@ -11,7 +11,6 @@
  */
 import {
   FRI_FRAKT_FRAN_ORE,
-  KASSAR,
   MOMS_PROCENT,
   hittaKasse,
   summera,
