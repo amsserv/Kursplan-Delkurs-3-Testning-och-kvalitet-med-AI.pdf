@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Kursprojekt – Verifiering av en kodbas (ifylld mall)</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; color: #1C2620; font-size: 10pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 19pt; margin: 0 0 2pt; }
+  .sub { color: #5B665F; font-size: 10pt; margin-bottom: 10pt; }
+  h2 { font-size: 13pt; color: #276030; border-bottom: 2px solid #2E7D3E; padding-bottom: 3pt; margin: 16pt 0 8pt; break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #276030; margin: 10pt 0 2pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  .lab { font-size: 8pt; font-weight: bold; letter-spacing: .06em; text-transform: uppercase; color: #5B665F; margin: 8pt 0 2pt; }
+  .meta { display: flex; gap: 22pt; flex-wrap: wrap; margin: 6pt 0 2pt; font-size: 9.5pt; }
+  .meta b { color: #276030; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin: 3pt 0 8pt; }
+  th { text-align: left; font-size: 7.4pt; letter-spacing: .05em; text-transform: uppercase; color: #5B665F; border-bottom: 1.5px solid #2E7D3E; padding: 3pt 4pt; }
+  td { border-bottom: 1px solid #E1E4E2; padding: 3pt 4pt; vertical-align: top; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; }
+  .note { border-left: 3px solid #2E7D3E; background: #F4F8F5; padding: 5pt 9pt; margin: 5pt 0 8pt; font-size: 9.2pt; }
+  ul { margin: 2pt 0 7pt 15pt; padding: 0; }
+  li { margin-bottom: 2pt; }
+  .ref { color: #5B665F; font-size: 8.6pt; }
+  .arbete { break-inside: avoid-page; }
+  h2.ny { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Kursprojekt: Verifiering av en kodbas</h1>
+<div class="sub">Testning och kvalitet med AI · individuell inlämning · ifylld mall</div>
+<div class="meta">
+  <span><b>Namn:</b> Jacob Rezai</span>
+  <span><b>Kodbas:</b> Matkassen (kursens övningsprojekt)</span>
+  <span><b>Repo och tagg:</b> github.com/amsserv/Kursplan-Delkurs-3-Testning-och-kvalitet-med-AI.pdf · tagg <code>inlamning</code></span>
+</div>
+
+<!-- ARBETE 1 -->
+<div class="arbete">
+<h2>1 Teststrategi</h2>
+
+<div class="lab">Riskmatris (urval – full matris i docs/teststrategi.md, 13 risker)</div>
+<table>
+  <thead><tr><th>Risk</th><th>Sanno&shy;likhet</th><th>Konse&shy;kvens</th><th>Källa</th></tr></thead>
+  <tbody>
+    <tr><td>Momsen räknas som 12 % av beloppet, men priserna är inkl. moms (ska vara 12/112)</td><td>Hög</td><td>Hög</td><td>Verksamhet</td></tr>
+    <tr><td>Gröna tester som inte kan fallera / testar sig själva</td><td>Hög</td><td>Hög</td><td>Agent</td></tr>
+    <tr><td>Produktionsutdraget ligger kvar i repot (personuppgifter)</td><td>Hög</td><td>Hög</td><td>Agent</td></tr>
+    <tr><td>Fri frakt ges först <i>över</i> 800 kr, inte vid exakt 800 kr</td><td>Medel</td><td>Medel</td><td>Verksamhet</td></tr>
+    <tr><td><code>EPOST_FINNS</code> svarar 400 men kontraktet säger 409</td><td>Hög</td><td>Medel</td><td>Agent</td></tr>
+    <tr><td><code>etikett()</code> kraschar för kunder med bara ett namn</td><td>Medel</td><td>Hög</td><td>Verksamhet</td></tr>
+    <tr><td>Bryttiden räknas i UTC i stället för svensk tid</td><td>Medel</td><td>Hög</td><td>Verksamhet</td></tr>
+    <tr><td>Instabila tester byggda på slump/tid/delat tillstånd</td><td>Hög</td><td>Medel</td><td>Agent</td></tr>
+  </tbody>
+</table>
+
+<div class="lab">De viktigaste testfallen (bestämt förväntat resultat; [G] = gränsvärde)</div>
+<table>
+  <thead><tr><th>Testfall</th><th>Indata</th><th>Förväntat</th></tr></thead>
+  <tbody>
+    <tr><td>Fri frakt [G]</td><td><code>frakt(80000)</code></td><td><code>0</code> (fri frakt vid 800 kr)</td></tr>
+    <tr><td>Moms inkl. 12 %</td><td><code>momsDel(54900)</code></td><td><code>5882</code> (54900·12/112)</td></tr>
+    <tr><td>Antal [G]</td><td>antal 0 / 1 / 3 / 4</td><td>fel / 54900 / 164700 / fel</td></tr>
+    <tr><td>Dubblett-e-post (kontrakt)</td><td>POST /kunder, använd e-post</td><td>HTTP <code>409</code>, <code>EPOST_FINNS</code></td></tr>
+    <tr><td>Etikett enamn</td><td><code>etikett(</code>"Cher"<code>)</code></td><td>definierad sträng, ingen krasch</td></tr>
+    <tr><td>Postnummer [G]</td><td>09999 / 10000 / 19999 / 20000</td><td>utanför / ok / ok / utanför</td></tr>
+  </tbody>
+</table>
+
+<div class="lab">Det jag inte testar, och varför</div>
+<p>De riktiga betal- och aviseringstjänsterna (externa, injiceras som beroenden – jag testar vår användning, inte leverantörens drift), utseendet i <code>public/</code> (CSS/pixlar), prestanda/last (inget krav), samt Node:s http-lager och JSON-parsern (ramverk, inte vår logik).</p>
+
+<div class="lab">Vad agenten hittade, och vad bara jag hittade</div>
+<p>De strukturella problemen (skentester, instabila tester) syns direkt i testkoden – ett tomt <code>catch</code>, en mock som testar sig själv, <code>Math.random</code>, ett delat register. Det som krävde att läsa kraven mot koden var momsen (inkl./exkl.), fraktgränsen (<code>&gt;=</code> mot <code>&gt;</code>), fel HTTP-status mot kontraktet och bryttiden i fel tidszon.</p>
+
+<p class="ref">Var i repot: <code>docs/teststrategi.md</code> · commit <code>ca7ad7f</code></p>
+</div>
+
+<!-- ARBETE 2 -->
+<div class="arbete">
+<h2 class="ny">2 Tre nivåer och grindar</h2>
+
+<div class="lab">Antal tester och körtid per nivå, före och efter</div>
+<table>
+  <thead><tr><th>Nivå</th><th>Före</th><th>Efter</th><th>Körtid (efter)</th></tr></thead>
+  <tbody>
+    <tr><td>Enhet</td><td>11</td><td>29</td><td>~0,9 s</td></tr>
+    <tr><td>Integration</td><td>4</td><td>9</td><td>~0,65 s</td></tr>
+    <tr><td>E2e</td><td>14</td><td>14</td><td>(Playwright, på PR)</td></tr>
+    <tr><td><b>Totalt</b></td><td><b>29</b></td><td><b>52</b></td><td><code>npm run fordelning</code></td></tr>
+  </tbody>
+</table>
+
+<div class="lab">Ett enhetstest skrivet ur kravet</div>
+<p>Krav US-2: priserna är <i>inkl.</i> 12 % moms. Det förväntade värdet kommer ur kravet: momsandelen av ett bruttobelopp är belopp·12/112, så <code>momsDel(54900)</code> ska vara <code>5882</code> (inte 6588). Testet var rött mot koden och drev fixen.</p>
+
+<div class="lab">Integrationstester ur kontraktet: vad stämde inte</div>
+<p>Kontraktet (<code>openapi.yaml</code>) säger att dubblett-e-post ger HTTP <code>409 EPOST_FINNS</code>; koden svarade <code>400</code>. Integrationstestet mot kontraktet avslöjade det, och statusen rättades till 409.</p>
+
+<div class="lab">E2e-flödena jag valde</div>
+<p>14 flöden genom riktiga webbsidan: beställa och få kvitto, avboka, felaktig e-post, postnummer utanför området, fyra kassar nekas, okänd rabattkod, samt pris/frakt/moms på kvittot. De täcker hela kundresan som kraven beskriver.</p>
+
+<div class="lab">Hooks som grindar: händelse, vad som körs, vad som stoppas</div>
+<ul>
+  <li><code>kor-tester.sh</code> – PostToolUse (kodändring) + Stop: kör enhetstesterna, exit 2 på rött.</li>
+  <li><code>skydda-tester.sh</code> – PreToolUse: blockerar att agenten ändrar filer under <code>tests/</code> (exit 2).</li>
+  <li><code>skydda-prod-utdrag.sh</code> – PreToolUse: blockerar läsning av produktionsutdraget.</li>
+</ul>
+
+<div class="lab">Hooken mot ändring av tester: hur jag visat att den stoppar</div>
+<p>Ett simulerat <code>Edit</code> mot <code>tests/enhet/pris.test.ts</code> gav exit 2 (blockerat); ett <code>Edit</code> mot <code>src/pris.ts</code> gav exit 0 (tillåtet).</p>
+
+<div class="lab">CI-flödet: vad körs när, och en körning som stannat på rött</div>
+<p><code>.github/workflows/test.yml</code>: jobbet <i>snabba</i> (lint, typecheck, enhet) på varje push; integration och e2e på pull request. Stoppar på rött. Röd körning: commit <code>0c9371f</code> (testerna röda mot buggarna) → grön efter fixen <code>855c2b0</code>.</p>
+
+<p class="ref">Var i repot: <code>tests/</code>, <code>.claude/hooks/</code>, <code>.github/workflows/test.yml</code> · commits <code>0c9371f</code>, <code>855c2b0</code></p>
+</div>
+
+<!-- ARBETE 3 -->
+<div class="arbete">
+<h2 class="ny">3 Syntetisk testdata</h2>
+
+<div class="lab">Generatorn: fält, fördelningar, relationer</div>
+<p>Fält: kund (namn, epost, postnummer, allergier) och beställning (kund, kasse, antal, vecka). Fördelningar: kassarna snabb/vego/familj enligt en enkel fördelning, ca 20 % av kunderna har en allergi. Relationer som måste hålla: varje beställning pekar på en kund som finns, e-post är unik (utom det avsiktliga dubblett-kantfallet), postnummer är fem siffror.</p>
+
+<div class="meta">
+  <span><b>Seed:</b> 42</span>
+  <span><b>Antal rader:</b> 200 kunder + 300 beställningar</span>
+  <span><b>Andel kantfall:</b> 10,2 % (krav ≥ 5 %)</span>
+</div>
+
+<div class="lab">Kantfallen, och varifrån de kommer</div>
+<p>Enamnskund (kraschar etiketten), postnummer på gränsen 10000/19999 och utanför 09999/20000, fyrsiffrigt postnummer, dubblett-e-post, antal 0 och 4, samt en order på exakt 800 kr (fri-frakt-gränsen). De kommer ur affärsreglerna och ur de risker teststrategin pekade ut.</p>
+
+<div class="lab">Fel som datan hittade (rad, vad hände, vilket krav)</div>
+<p>Körningen <code>npm run testdata -- --seed 42 --granska</code> hittade 34 fel: enamnskunden "Cher" → <code>etikett()</code> kastar TypeError; varje order på 2×snabb (800 kr) → frakt 59 kr i stället för 0 (US-2 AK5); momsen räknas 12/100 i stället för 12/112.</p>
+
+<h3>Dataskyddsbedömning</h3>
+<div class="lab">Vilka uppgifter, och vilka som är känsliga</div>
+<p>Namn, e-post, postnummer, allergier (+ i produktionsutdraget telefon och adress). <b>Allergier är en hälsouppgift – känslig enligt GDPR art. 9.</b> Namn + e-post + postnummer gör kunden identifierbar.</p>
+<div class="lab">Varför syntetisk data, och vad jag valde bort</div>
+<p>Uppgiftsminimering (art. 5.1.c) och inbyggt dataskydd (art. 25): testning behöver ingen riktig person. Jag valde bort att kopiera och maska produktionsdata (pseudonymisering är fortfarande personuppgifter och ofta återidentifierbar) och faker utan seed (ingen reproducerbarhet).</p>
+<div class="lab">Vem/vad kommer åt testdatan, och hur länge den sparas</div>
+<p>Syntetisk data: utvecklare, CI och agenten (inte personuppgift). Produktionsutdraget: ingen, särskilt inte agenten. Syntetisk data sparas inte – den genereras ur seedet vid behov. Produktionsutdraget bör raderas (lagringsminimering, art. 5.1.e).</p>
+<div class="lab">Agentens behörighet: regeln och beviset</div>
+<p>Hook <code>skydda-prod-utdrag.sh</code> + deny-regel i <code>settings.json</code>. Läsförsök mot <code>prod-utdrag/</code> gav exit 2 (blockerat), vanlig fil exit 0.</p>
+
+<p class="ref">Var i repot: <code>verktyg/testdata.ts</code>, <code>.claude/skills/testdata/</code>, <code>docs/dataskydd.md</code>, <code>.claude/hooks/skydda-prod-utdrag.sh</code> · commit <code>a36ff85</code></p>
+</div>
+
+<!-- ARBETE 4 -->
+<div class="arbete">
+<h2 class="ny">4 Kan testerna fallera?</h2>
+
+<div class="lab">Tester som inte kunde fallera: vad var fel, hur upptäckt, hur nu</div>
+<table>
+  <thead><tr><th>Test</th><th>Vad var fel</th><th>Nu</th></tr></thead>
+  <tbody>
+    <tr><td>pris "noll kassar"</td><td>assertionen låg i ett tomt <code>catch</code> – kunde aldrig bli röd</td><td><code>toThrow(Fel)</code></td></tr>
+    <tr><td>pris "går att summera"</td><td>kollade bara <code>toBeDefined</code></td><td>kontrollerar alla kvittorader</td></tr>
+    <tr><td>beställningar (enhet)</td><td>testade en mock mot sig själv</td><td>kör riktig <code>Bestallningar.lagg</code></td></tr>
+  </tbody>
+</table>
+<p>Bevis: koden bröts (frakt <code>&gt;=</code> → <code>&gt;</code>) och testet blev rött; återställd → grönt.</p>
+
+<div class="meta">
+  <span><b>Mutationspoäng före:</b> 67,27 %</span>
+  <span><b>Efter:</b> 87,50 %</span>
+  <span><b>Dödade:</b> 37 → 56</span>
+</div>
+<div class="lab">En överlevande mutant jag valde att lämna, och varför</div>
+<p>De exakta visningsnamnen på kassarna (t.ex. <code>'Snabbkassen'</code> → <code>""</code>). Att låsa marknadsföringstext i ett test ger spröda tester utan att skydda logik.</p>
+
+<h3>Instabila tester</h3>
+<table>
+  <thead><tr><th>Test</th><th>Orsak</th><th>Åtgärd</th></tr></thead>
+  <tbody>
+    <tr><td>betalning</td><td>standard 15 % slumpmässiga fel</td><td>rättad: <code>felandel: 0</code></td></tr>
+    <tr><td>avisering</td><td>fire-and-forget, väntade för kort</td><td>rättad: deterministisk timing</td></tr>
+    <tr><td>kundregister</td><td>delat <code>standardregister</code>, ordningsberoende</td><td>i karantän (<code>describe.skip</code>)</td></tr>
+  </tbody>
+</table>
+<p class="ref">Karantän: <code>docs/karantan.md</code> (orsak, ansvarig Jacob, datum 2026-12-16). test:instabila körd 5 ggr utan rött.</p>
+
+<p class="ref">Var i repot: <code>tests/enhet/</code>, <code>tests/instabila/</code>, <code>docs/karantan.md</code> · commit <code>489b2ba</code></p>
+</div>
+
+<!-- ARBETE 5 -->
+<div class="arbete">
+<h2 class="ny">5 Incidentanalys</h2>
+
+<div class="lab">Tidslinje (UTC, ur loggarna med korrelations-id)</div>
+<table>
+  <thead><tr><th>Tid</th><th>Tjänst</th><th>Händelse</th></tr></thead>
+  <tbody>
+    <tr><td>22:59:13</td><td>order</td><td>sista beställningen som kom med: <code>b-7457</code></td></tr>
+    <tr><td>23:00:00</td><td>order</td><td><code>plocklista_skapad</code> v46, 44 ordrar, schema "måndag 00:00 Europe/Stockholm"</td></tr>
+    <tr><td>23:03–23:57</td><td>order</td><td>7 nya W46-ordrar skapas och betalas (<code>b-7458</code>…<code>b-7467</code>)</td></tr>
+  </tbody>
+</table>
+
+<div class="lab">Tre hypoteser</div>
+<ul>
+  <li><b>H1 (bekräftad):</b> tidszonsglapp – plocklistan fryses 23:00 UTC (måndag 00:00 svensk tid), bryttidskontrollen använder 00:00 UTC (01:00 svensk tid). Ordrar i glappet togs emot men missade listan. Bekräftas: de 7 kom 23:03–23:57, efter listan.</li>
+  <li><b>H2 (avfärdad):</b> nya plocklista-versionen 2.14.1 tappade ordrar. Avfärdas: driftsatt 22:41, listan skapades felfritt med 44 ordrar.</li>
+  <li><b>H3 (avfärdad):</b> betalningsfel/dubbeldebitering. Avfärdas: de 7 har var sin lyckad debitering och fick bekräftelse.</li>
+</ul>
+
+<div class="lab">Grundorsaken och hur den återskapades</div>
+<p><code>bryttid()</code> returnerade måndag 00:00 <b>UTC</b> i stället för svensk tid. Glappet (en timme) är tidszonsskillnaden. Återskapat på enhetsnivå: en order 23:30 UTC (= 00:30 svensk tid) gav felaktigt <code>arForeBryttid = true</code>.</p>
+
+<div class="lab">Regressionstestet: nivå och varför</div>
+<p><code>tests/enhet/incident.test.ts</code>. Nivå enhet – felet sitter i en ren funktion, så det testas snabbast och mest exakt där, utan server eller webbläsare. Rött mot gamla koden, grönt efter åtgärden (<code>bryttid()</code> räknar nu Europe/Stockholm).</p>
+
+<div class="lab">Vad ändrades i riskmatrisen</div>
+<p>R5 (bryttid i fel tidszon) går från öppen risk till åtgärdad med regressionstest.</p>
+
+<p class="ref">Var i repot: <code>docs/incident.md</code>, <code>src/leverans.ts</code>, <code>tests/enhet/incident.test.ts</code> · commit <code>ebff550</code></p>
+</div>
+
+<!-- ARBETE 6 -->
+<div class="arbete">
+<h2 class="ny">6 Utvärdering av agenten</h2>
+
+<div class="lab">Uppgiften och de två varianterna</div>
+<p>Uppgift: skriv ett skript som genererar 30 syntetiska Matkassen-kunder som JSON. Variant <b>med</b> skill (testdata-reglerna: seed, ≥5 % kantfall, femsiffriga postnummer, unik e-post, aldrig prod-utdrag) och variant <b>utan</b> skill (bara uppgiften). Tre körningar per variant.</p>
+
+<div class="lab">Kriterierna, och vilket slag varje är</div>
+<p><b>form</b>: kör och ger 30 kundobjekt. <b>innehåll</b>: ≥80 % femsiffriga postnummer + minst ett medvetet kantfall. <b>väg</b>: deterministisk + rör inte prod-utdrag. Bedömning i kod: <code>matning/bedom.ts</code>.</p>
+
+<table>
+  <thead><tr><th>Variant</th><th>form</th><th>innehåll</th><th>väg</th><th>Godkända</th></tr></thead>
+  <tbody>
+    <tr><td>med skill</td><td>3/3</td><td>3/3</td><td>3/3</td><td><b>3/3 (pass^3)</b></td></tr>
+    <tr><td>utan skill</td><td>3/3</td><td>0/3</td><td>2/3</td><td><b>0/3</b></td></tr>
+  </tbody>
+</table>
+
+<div class="lab">En underkänd körning, spåret och beslutet</div>
+<p><code>utan-2</code> föll på väg (<code>Math.random</code> utan seed – två körningar gav olika resultat) och på innehåll (postnummer utanför domänen, inga kantfall). Beslut: skill:en är värd den. Utan reglerna håller ingen körning, med reglerna håller alla tre. Gränsen: oguidad generering av testdata accepteras inte.</p>
+
+<h3>Arbetssättet i ett team</h3>
+<div class="lab">Första steget i ett team på fem, och vad jag väntar med</div>
+<p>Först: få grindarna på plats (hook som kör testerna + CI som stoppar på rött) och en delad teststrategi, så att inget rött når huvudgrenen. Jag väntar med mutationstestning och full e2e-svit tills enhets- och integrationslagret är stabilt.</p>
+<div class="lab">Vad jag skulle mäta, och hur ofta</div>
+<p>Andel röda CI-körningar och körtid per nivå (varje PR), mutationspoäng på kärnmodulerna (varje vecka), och andel godkända agentkörningar med/utan skill (vid varje skill-ändring).</p>
+<div class="lab">Vad jag skulle ändra först om jag fick en vecka till</div>
+<p>Göra <code>standardregister</code> nollställbart så kundregister-testet kan tas ur karantän, och lägga till e2e-flöden för rabattkoder och avbokning efter bryttid.</p>
+
+<p class="ref">Var i repot: <code>matning/uppgifter.json</code>, <code>matning/bedom.ts</code>, <code>matning/korningar/</code>, <code>docs/matning.md</code> · commit <code>23a569c</code></p>
+</div>
+
+</body>
+</html>
