@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "test:mutation": "stryker run",
     "fordelning": "tsx verktyg/fordelning.ts",
+    "testdata": "tsx verktyg/testdata.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

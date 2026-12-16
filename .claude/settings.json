@@ -5,8 +5,17 @@
       "Bash(npm run test:*)",
       "Bash(npm run typecheck)",
       "Bash(npm run lint)",
-      "Bash(npm run fordelning)"
+      "Bash(npm run fordelning)",
+      "Bash(npm run testdata*)"
     ],
-    "deny": ["Read(./.env)"]
+    "deny": ["Read(./.env)", "Read(./prod-utdrag/**)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Bash",
+        "hooks": [{ "type": "command", "command": "bash .claude/hooks/skydda-prod-utdrag.sh" }]
+      }
+    ]
   }
 }
