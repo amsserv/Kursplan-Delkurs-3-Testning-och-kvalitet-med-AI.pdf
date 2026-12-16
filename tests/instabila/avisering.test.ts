@@ -14,7 +14,7 @@ test('kunden får ett meddelande när beställningen är lagd', async () => {
     epost: 'anna@example.com',
     postnummer: '11455',
   });
-  const aviserare = new SimuleradAviserare();
+  const aviserare = new SimuleradAviserare({ minstMs: 0, mestMs: 1 });
   const bestallningar = new Bestallningar(
     kunder,
     new SimuleradBetaltjanst({ felandel: 0, svarstidMs: 1 }),

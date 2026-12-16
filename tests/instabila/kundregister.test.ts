@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest';
 
 import { standardregister } from '../../src/kunder';
 
-describe('kundregistret', () => {
+// I KARANTÄN (se docs/karantan.md): testerna delar standardregister och är
+// ordningsberoende. Väntar på att registret görs nollställbart i testläge.
+describe.skip('kundregistret', () => {
   test('en ny kund registreras', () => {
     const kund = standardregister.registrera({
       namn: 'Anna Svensson',

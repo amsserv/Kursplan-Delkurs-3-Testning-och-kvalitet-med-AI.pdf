@@ -14,8 +14,8 @@ test('en beställning blir betald och får en betalningsreferens', async () => {
   });
   const bestallningar = new Bestallningar(
     kunder,
-    new SimuleradBetaltjanst(),
-    new SimuleradAviserare({ minstMs: 1, mestMs: 2 }),
+    new SimuleradBetaltjanst({ felandel: 0, svarstidMs: 0 }),
+    new SimuleradAviserare({ minstMs: 0, mestMs: 1 }),
   );
 
   const bestallning = await bestallningar.lagg(
